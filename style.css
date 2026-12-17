@@ -506,7 +506,7 @@ h1 {
   color: #fff;
 }
 .counter span {
-  width: 116px;
+  width: clamp(52px, 89vw - 460px, 116px);
   height: 2px;
   background: #ffffff54;
 }
@@ -1597,6 +1597,9 @@ button:disabled {
   .landscapes img:not(:first-child) {
     object-position: 81% center;
   }
+  .landscapes img[data-name="quad"] {
+    object-position: 92% center;
+  }
   .hero:before {
     background: linear-gradient(90deg, #0e1d0770, transparent 100%);
   }
@@ -1668,15 +1671,15 @@ button:disabled {
     height: 16px;
   }
   .counter {
-    gap: 6px;
-    margin-right: 4px;
+    gap: 4px;
+    margin-right: 0;
     font-size: 11px;
   }
   .counter b {
     font-size: 12px;
   }
   .counter span {
-    width: 38px;
+    width: clamp(14px, 89vw - 324px, 38px);
   }
   .hero-controls {
     gap: 6px;

@@ -11,6 +11,7 @@ const find = (id) => catalog.find((a) => a.id === id)
 const labelPrice = (item) =>
   item.price ? money(item.price) + ' / ' + (item.unit || 'personne') : 'Sur devis'
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const modal = $('#modal')
 $$('[data-icon]').forEach((el) => (el.outerHTML = icon(el.dataset.icon)))
 
 // Le même lecteur suit la navigation et les fenêtres de détail.
@@ -193,16 +194,41 @@ function jump(id) {
   else document.getElementById(id).scrollIntoView()
 }
 
-// Hero
+// Paysages de la page d’accueil
 let slide = 0
 const landscape = $('.landscapes')
-function changeSlide(by) {
-  const sources = [
-    ['vallee', 'Randonnée à l’aube'],
-    ['quad', 'Traversée en quad'],
-    ['domaine', 'Projection du domaine'],
-    ['lodge', 'Soirée au lodge'],
-  ]
+const heroPlay = $('#hero-play')
+const sources = [
+  ['vallee', 'Randonnée à l’aube'],
+  ['quad', 'Traversée en quad'],
+  ['domaine', 'Projection du domaine'],
+  ['lodge', 'Soirée au lodge'],
+]
+let heroTimer, heroPlaying, heroVisible = false
+function scheduleHero() {
+  clearTimeout(heroTimer)
+  if (heroPlaying && heroVisible && !document.hidden && !modal.open) {
+    heroTimer = setTimeout(() => changeSlide(1), 5000)
+  }
+}
+function setHeroPlaying(enabled) {
+  heroPlaying = enabled
+  heroPlay.innerHTML = icon(enabled ? 'pause' : 'play')
+  heroPlay.setAttribute('aria-label', (enabled ? 'Suspendre' : 'Lancer') + ' le défilement des paysages')
+  $('#slide-num').setAttribute('aria-live', enabled ? 'off' : 'polite')
+  scheduleHero()
+}
+heroPlay.addEventListener('click', () => setHeroPlaying(!heroPlaying))
+reduced.addEventListener('change', () => setHeroPlaying(!reduced.matches))
+document.addEventListener('visibilitychange', scheduleHero)
+new IntersectionObserver(([entry]) => {
+  heroVisible = entry.isIntersecting
+  scheduleHero()
+}).observe(landscape)
+setHeroPlaying(!reduced.matches)
+
+async function changeSlide(by) {
+  clearTimeout(heroTimer)
   slide = (slide + by + sources.length) % sources.length
   const [name, alt] = sources[slide]
   const num = slide
@@ -212,17 +238,27 @@ function changeSlide(by) {
     if (!next) {
       next = new Image()
       next.dataset.name = name
+      next.setAttribute('aria-hidden', 'true')
       next.src = photo(name)
       next.alt = alt
       landscape.append(next)
     }
   }
-  next.decode().then(() => {
-    if (num !== slide) return
-    $$('img', landscape).forEach((i) => i.classList.toggle('current', i === next))
-    $('#slide-num').textContent = pad(slide + 1)
-    $('.counter i').style.width = (slide + 1) * 25 + '%'
+  try {
+    await next.decode()
+  } catch {
+    // Garder le paysage actuel si le suivant ne se charge pas.
+    if (num === slide) scheduleHero()
+    return
+  }
+  if (num !== slide) return
+  $$('img', landscape).forEach((i) => {
+    i.classList.toggle('current', i === next)
+    i.setAttribute('aria-hidden', i !== next)
   })
+  $('#slide-num').textContent = pad(slide + 1)
+  $('.counter i').style.width = ((slide + 1) * 100) / sources.length + '%'
+  scheduleHero()
 }
 function swipe(el, cb) {
   let x, y
@@ -343,8 +379,7 @@ $('#mosaic').innerHTML = gallery
   .join('')
 
 // Fenêtre commune aux fiches, au diaporama et aux demandes
-const modal = $('#modal'),
-  body = $('.dialog-body')
+const body = $('.dialog-body')
 let previous = '',
   timer
 function show(view, content, mode = '') {
@@ -355,11 +390,13 @@ function show(view, content, mode = '') {
   if (!modal.open) {
     modal.append(sound)
     modal.showModal()
+    scheduleHero()
   }
   body.scrollTop = 0
   $('.close').focus({ preventScroll: true })
 }
 modal.addEventListener('close', () => {
+  scheduleHero()
   $('.nav-actions').prepend(sound)
   clearTimeout(timer)
   previous = ''
