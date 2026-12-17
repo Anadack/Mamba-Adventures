@@ -29,6 +29,16 @@
       <a href="#partenaires">Partenaires</a>
     </nav>
     <div class="nav-actions">
+      <div class="sound" data-track="assets/nkam.mp3">
+        <button type="button" class="round sound-toggle" aria-pressed="false" aria-label="Activer l’ambiance sonore" aria-controls="volume-panel">
+          <i data-icon="volume-x"></i>
+        </button>
+        <div id="volume-panel">
+          <label for="volume">Ambiance forêt <span id="level"></span></label>
+          <input type="range" min="0" max="100" step="1" value="35" id="volume" aria-label="Volume de l’ambiance sonore">
+          <span id="track-info">Au fil du Nkam · 2 min</span>
+        </div>
+      </div>
       <button class="round fav-list" aria-label="Mes favoris" data-open="favorites"><i data-icon="heart"></i><b hidden></b></button>
       <button class="btn" data-form="visite">Pré-réserver <i data-icon="arrow-up-right"></i></button>
       <button class="menu" id="toggle" aria-expanded="false" aria-controls="links" aria-label="Menu"><i data-icon="menu"></i></button>

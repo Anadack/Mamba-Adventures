@@ -69,6 +69,17 @@ test('les pages, polices, illustrations et photos du catalogue sont servies', as
     assert.ok((await r.arrayBuffer()).byteLength > 100)
   }
 })
+test('la bande-son du lecteur est un MP3 accessible sur le site', async () => {
+  const page = await (await fetch(url)).text()
+  const track = page.match(/data-track="([^"]+)"/)?.[1]
+  assert.equal(track, 'assets/nkam.mp3')
+  const response = await fetch(new URL(track, url))
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('content-type'), 'audio/mpeg')
+  const audio = Buffer.from(await response.arrayBuffer())
+  assert.equal(audio.toString('ascii', 0, 3), 'ID3')
+  assert.ok(audio.length > 1_000_000 && audio.length < 4_000_000)
+})
 test('un visiteur ne peut pas lire les demandes, la base ou les fichiers serveur', async () => {
   for (const path of [
     '/.git/config',

@@ -13,6 +13,138 @@ const labelPrice = (item) =>
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 $$('[data-icon]').forEach((el) => (el.outerHTML = icon(el.dataset.icon)))
 
+// Le même lecteur suit la navigation et les fenêtres de détail.
+const sound = $('.sound')
+function initSound() {
+  const AudioEngine = window.AudioContext || window.webkitAudioContext
+  if (!AudioEngine) {
+    sound.hidden = true
+    return
+  }
+  const button = $('.sound-toggle')
+  const volume = $('#volume')
+  const info = $('#track-info')
+  const key = 'mamba-ambiance'
+  let context, gain, source
+  let loading = false
+  let failed = false
+  let muted = false
+  let level = Number(volume.value)
+  try {
+    const saved = JSON.parse(localStorage.getItem(key))
+    if (saved?.level > 0 && saved.level <= 100) level = Number(saved.level)
+    muted = saved?.muted === true
+  } catch {}
+
+  function update() {
+    const on = !muted && context?.state === 'running' && !failed
+    const action = on ? 'Couper le son' : 'Activer l’ambiance sonore'
+    button.setAttribute('aria-label', failed ? 'Réessayer la lecture' : action)
+    button.setAttribute('aria-pressed', !!on)
+    button.innerHTML = icon(on ? 'volume-2' : 'volume-x')
+    const title = loading ? 'Chargement…' : 'Au fil du Nkam · 2 min'
+    info.textContent = failed ? 'Son indisponible · Réessayer' : title
+    volume.value = muted ? 0 : level
+    $('#level').textContent = volume.value + ' %'
+    volume.setAttribute('aria-valuetext', volume.value + ' %')
+  }
+
+  function adjust(save = false) {
+    if (source) {
+      const now = context.currentTime
+      gain.gain.setTargetAtTime(muted ? 0 : level / 100, now, muted ? 0.018 : 0.08)
+    }
+    if (save) {
+      try {
+        localStorage.setItem(key, JSON.stringify({ level, muted }))
+      } catch {}
+    }
+    update()
+  }
+
+  async function play() {
+    if (muted || loading || source || context.state !== 'running') return
+    loading = true
+    failed = false
+    update()
+    try {
+      const response = await fetch(sound.dataset.track)
+      if (!response.ok) throw new Error('Audio')
+      const buffer = await context.decodeAudioData(await response.arrayBuffer())
+      const loop = context.createBufferSource()
+      loop.buffer = buffer
+      loop.loop = true
+      loop.connect(gain)
+      loop.start()
+      source = loop
+    } catch {
+      failed = true
+    } finally {
+      loading = false
+      adjust()
+    }
+  }
+
+  async function start(resume) {
+    try {
+      if (!context) {
+        context = new AudioEngine()
+        gain = context.createGain()
+        gain.gain.value = 0
+        gain.connect(context.destination)
+        context.onstatechange = () => {
+          update()
+          play()
+        }
+      }
+      if (resume && context.state !== 'running') await context.resume()
+      play()
+    } catch {
+      failed = true
+    }
+    update()
+  }
+
+  // Sur les navigateurs qui bloquent le démarrage automatique, attendre un geste.
+  function unlock(e) {
+    if (muted || failed || e.composedPath().includes(sound) || context?.state === 'running') return
+    if (e.type === 'keydown' && !['Enter', ' '].includes(e.key)) return
+    start(true)
+  }
+  document.addEventListener('click', unlock, true)
+  document.addEventListener('keydown', unlock, true)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && source && !muted && context.state !== 'running') start(true)
+  })
+  sound.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || sound.classList.contains('collapsed')) return
+    event.preventDefault()
+    event.stopPropagation()
+    button.focus({ preventScroll: true })
+    sound.classList.add('collapsed')
+  })
+  sound.addEventListener('focusin', () => sound.classList.remove('collapsed'))
+  sound.addEventListener('pointerenter', () => sound.classList.remove('collapsed'))
+  button.addEventListener('click', () => {
+    button.focus({ preventScroll: true })
+    sound.classList.remove('collapsed')
+    muted = button.getAttribute('aria-pressed') === 'true'
+    if (!muted) start(true)
+    adjust(true)
+  })
+  volume.addEventListener('input', () => {
+    muted = !Number(volume.value)
+    if (!muted) {
+      level = Number(volume.value)
+      start(true)
+    }
+    adjust(true)
+  })
+  if (!muted) start(false)
+  else update()
+}
+initSound()
+
 // Navigation
 const header = $('#header')
 const menu = $('#toggle')
@@ -220,11 +352,15 @@ function show(view, content, mode = '') {
   modal.className = mode
   modal.dataset.view = view
   body.innerHTML = content
-  if (!modal.open) modal.showModal()
+  if (!modal.open) {
+    modal.append(sound)
+    modal.showModal()
+  }
   body.scrollTop = 0
   $('.close').focus({ preventScroll: true })
 }
 modal.addEventListener('close', () => {
+  $('.nav-actions').prepend(sound)
   clearTimeout(timer)
   previous = ''
   body.replaceChildren()
@@ -373,7 +509,7 @@ function showMedia(view, start = 0) {
   swipe($('.frame'), move)
 }
 modal.addEventListener('keydown', (e) => {
-  if (!modal.classList.contains('media')) return
+  if (!modal.classList.contains('media') || sound.contains(e.target)) return
   if (e.key === 'ArrowRight') move(1)
   if (e.key === 'ArrowLeft') move(-1)
 })
@@ -453,7 +589,7 @@ function openView(view) {
       view,
       `<div class="inside">
     ${title('Mamba Forest Adventures', 'Données personnelles')}
-    <p>Vos favoris restent dans votre navigateur. Retirez-les avec le bouton en forme de cœur. Aucune inscription n’est nécessaire pour explorer le site.</p>
+    <p>Vos réglages audio et vos favoris restent dans votre navigateur. Retirez une activité de vos favoris avec le bouton en forme de cœur. Aucune inscription n’est nécessaire pour explorer le site.</p>
     <p>Vos demandes sont destinées à mambaaventures@gmail.com. Le site en ligne conserve votre nom, votre e-mail et le contenu du formulaire et les transmet par e-mail à l’équipe du projet pour qu’elle puisse vous répondre. Les demandes sont conservées au maximum douze mois. Aucune donnée bancaire n’est demandée.</p>
     <p>Pour retirer votre accord, demander une copie, une correction ou la suppression de vos informations, utilisez l’adresse e-mail de votre demande et indiquez sa référence dans le message.</p>
     <button class="btn" data-form="donnees">Contacter l’équipe ${icon('mail')}</button></div>`

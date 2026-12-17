@@ -82,6 +82,7 @@ async function receive(req, res) {
 
 const mime = {
   '.pdf': 'application/pdf',
+  '.mp3': 'audio/mpeg',
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
   '.js': 'text/javascript',
@@ -101,7 +102,7 @@ function serve(req, res) {
     return
   }
   const allowed =
-    ['/assets/presentation.pdf', '/index.html', '/app.js', '/catalog.js', '/style.css'].includes(file) ||
+    ['/assets/nkam.mp3', '/assets/presentation.pdf', '/index.html', '/app.js', '/catalog.js', '/style.css'].includes(file) ||
     /^\/assets\/(?:photos\/|fonts\/)?[a-z0-9-]+\.(?:webp|svg|woff2|png|txt)$/.test(file)
   const full = join(root, file)
   if (!allowed || !statSync(full, { throwIfNoEntry: false })?.isFile()) {

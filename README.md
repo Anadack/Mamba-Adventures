@@ -13,6 +13,12 @@ npm start
 
 Ouvrir le site sur le port 3000. La variable `PORT` permet de changer de port. Le service écoute sur toutes les interfaces. En développement, `npm run dev` redémarre le serveur lors des changements de code serveur.
 
+## Ambiance sonore
+
+« Au fil du Nkam » est une composition stéréo originale de deux minutes. Les sons de rivière, oiseaux, singes, grenouilles, insectes et motocross sont synthétisés. Le site héberge la piste dans `assets/nkam.mp3`.
+
+Le lecteur Web Audio joue la piste en boucle pendant la visite. La lecture démarre à 35 % si le navigateur l’autorise, sinon au premier clic, toucher ou appui sur Entrée ou Espace. Le bouton haut-parleur coupe et réactive le son. Survoler le bouton, le toucher ou y accéder au clavier pour afficher le curseur. Le navigateur conserve le volume et le choix de couper le son dans `localStorage` sous la clé `mamba-ambiance`. Un appareil en veille ou un navigateur en arrière-plan peut suspendre la lecture.
+
 ## Publier sur Cloudflare Workers
 
 Domaine cible : **mariageanadacketvanessa2026.com**. La publication sur ce domaine y remplacera la page existante. Vérifier la répartition des usages du domaine et sauvegarder le site précédent ainsi que les valeurs DNS actuelles avant la bascule. Conserver les enregistrements de messagerie. Le sous-domaine www est indépendant.
