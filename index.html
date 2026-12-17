@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mamba Forest Adventures — Yabassi, Cameroun</title>
+  <meta name="description" content="Découvrez le projet de parc de loisirs à Mamba Petit, près de Yabassi. Randonnées, motocross, sorties en famille, spa et séjours en forêt au Cameroun.">
+  <meta name="theme-color" content="#0b120e">
+  <link rel="icon" href="assets/mamba.svg">
+  <link rel="preload" as="font" href="assets/fonts/anton.woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/photos/vallee.webp">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<a href="#activites" class="skip">Aller aux activités</a>
+<header id="header">
+  <div class="wrap bar">
+    <a class="brand" href="#accueil" aria-label="Mamba Forest Adventures, accueil"><img src="assets/mamba.svg" alt="" width="58" height="48"><span>MAMBA<small>FOREST ADVENTURES</small></span></a>
+    <nav id="links" aria-label="Navigation principale">
+      <a href="#accueil" class="active">Accueil</a>
+      <a href="#projet">Le projet</a>
+      <div class="nav-group">
+        <button id="nav-activities" aria-expanded="false" aria-controls="categories">Activités <i data-icon="chevron-down"></i></button>
+        <div id="categories" hidden></div>
+      </div>
+      <a href="#sejours">Séjours</a>
+      <a href="#galerie">Galerie</a>
+      <a href="#partenaires">Partenaires</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="round fav-list" aria-label="Mes favoris" data-open="favorites"><i data-icon="heart"></i><b hidden></b></button>
+      <button class="btn" data-form="visite">Pré-réserver <i data-icon="arrow-up-right"></i></button>
+      <button class="menu" id="toggle" aria-expanded="false" aria-controls="links" aria-label="Menu"><i data-icon="menu"></i></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="accueil" class="hero">
+    <div class="landscapes">
+      <img class="current" src="assets/photos/vallee.webp" alt="Un randonneur face à une cascade dans la forêt tropicale au lever du soleil, vue imaginée" fetchpriority="high">
+    </div>
+    <div class="wrap hero-centre">
+      <div class="eyebrow location"><i data-icon="map-pin"></i> Yabassi, Cameroun</div>
+      <h1>Mamba Forest<br><em>Adventures</em></h1>
+      <p>Un parc d’aventures en création au cœur de la forêt camerounaise. Entre sensations fortes, nature et évasion.</p>
+      <div class="actions">
+        <a class="btn" href="#activites">Explorer les activités <i data-icon="arrow-down"></i></a>
+        <button class="watch" data-open="story"><span class="round"><i data-icon="play"></i></span>Découvrir le projet</button>
+      </div>
+    </div>
+    <div class="wrap hero-foot">
+      <button class="status" data-jump="projet"><span></span>Projet en développement</button>
+      <div class="hero-controls">
+        <div class="counter"><b id="slide-num" aria-live="polite">01</b><span><i></i></span>04</div>
+        <button class="round" data-slide="-1" aria-label="Paysage précédent"><i data-icon="arrow-left"></i></button>
+        <button class="round" data-slide="1" aria-label="Paysage suivant"><i data-icon="arrow-right"></i></button>
+      </div>
+    </div>
+  </section>
+  <section class="activities section topo" id="activites">
+    <div class="wrap">
+      <div class="lineup">
+        <div>
+          <div class="eyebrow">Les activités</div>
+          <h2>Choisissez votre <em>aventure</em></h2>
+        </div>
+        <div class="tools">
+          <button class="text-btn" id="see-all" aria-expanded="false" aria-controls="cards">Tout voir <i data-icon="grid-2x2"></i></button>
+          <button class="round" data-page="-1" aria-label="Activités précédentes"><i data-icon="arrow-left"></i></button>
+          <button class="round" data-page="1" aria-label="Activités suivantes"><i data-icon="arrow-right"></i></button>
+        </div>
+      </div>
+      <div id="filters" hidden></div>
+      <div id="cards" class="cards"></div>
+      <div class="note"><span>Activités envisagées · Visuels générés par IA · Tarifs indicatifs</span><button data-open="prices">Voir les tarifs <i data-icon="arrow-up-right"></i></button></div>
+    </div>
+  </section>
+  <section class="section light" id="projet">
+    <div class="wrap project-layout">
+      <div class="feature-photo"><img loading="lazy" src="assets/photos/domaine.webp" alt="Vue aérienne imaginée des pavillons au milieu de la forêt"><button class="glass" data-open="explore"><i data-icon="map"></i> Explorer le plan <i data-icon="arrow-up-right"></i></button></div>
+      <div>
+        <div class="eyebrow">Le projet</div>
+        <h2>La forêt pour<br>terrain de jeu</h2>
+        <p>À Mamba Petit, près de Yabassi, dans le département du Nkam, nous imaginons un lieu où les enfants découvriront la ferme pendant que les passionnés de tout-terrain exploreront les pistes. Le soir, tout le monde se retrouvera autour d’un poisson braisé.</p>
+        <p>Sur les 10 hectares envisagés, la moitié serait réservée à la forêt et aux espaces de protection. Guides, agriculteurs, artisans et restaurateurs du Littoral seront au cœur du projet.</p>
+        <div class="phases">
+          <details open><summary>00 &nbsp; Études et lancement du projet</summary><p>Notre étape actuelle. Confirmer le terrain et l’accès, étudier les impacts, réunir les partenaires et obtenir les autorisations. L’ouverture reste à confirmer.</p></details>
+          <details><summary>01 &nbsp; Premières aventures</summary><p>Initiation moto, quad, balades, aire de jeux, ferme pédagogique et première table locale. Pistes, secteur enfants et animaux seront séparés.</p></details>
+          <details><summary>02 &nbsp; Sport et détente</summary><p>Arène de motocross, événements, jardin botanique, restaurant et pavillon de soins, après validation des installations et des équipes.</p></details>
+          <details><summary>03 &nbsp; Nuits en forêt</summary><p>Chalets et camping à Petit Mamba. Le projet de sanctuaire animalier dépendra d’études spécifiques, d’autorisations et du financement des soins.</p></details>
+        </div>
+        <button class="btn dark" data-form="interet">Me tenir informé <i data-icon="bell"></i></button>
+      </div>
+    </div>
+  </section>
+  <section id="sejours" class="section wrap">
+    <div class="lineup">
+      <div><div class="eyebrow">Forfaits & séjours</div><h2>À chacun son <em>rythme</em></h2></div>
+      <button class="text-btn" data-open="packages">Toutes les formules <i data-icon="arrow-up-right"></i></button>
+    </div>
+    <div class="packages" id="packages"></div>
+    <div class="note">Prix prévisionnels en FCFA, selon les phases d’ouverture. Pré-réservation gratuite et sans engagement.</div>
+  </section>
+  <section id="galerie" class="section wrap">
+    <div class="lineup">
+      <div><div class="eyebrow">Galerie</div><h2>Immersion à <em>Mamba</em></h2></div>
+      <button class="text-btn" data-open="gallery">Voir la galerie <i data-icon="images"></i></button>
+    </div>
+    <div class="mosaic" id="mosaic"></div>
+    <p class="note">Ces projections illustrent notre vision du parc. Les installations et paysages réels pourront différer.</p>
+  </section>
+  <section id="partenaires">
+    <div class="wrap">
+      <div class="eyebrow">Partenaires & investisseurs</div>
+      <h2>Construisons Mamba<br><em>ensemble</em></h2>
+      <p>Vous êtes entrepreneur local, guide, opérateur touristique, équipementier ou investisseur ? Aidez-nous à créer des emplois dans le Nkam et à préserver la forêt de Yabassi.</p>
+      <div class="actions"><button class="btn" data-form="partenaire">Devenir partenaire <i data-icon="arrow-up-right"></i></button><button class="text-btn" data-open="finance">Voir le financement <i data-icon="plus"></i></button></div>
+    </div>
+  </section>
+  <section id="faq" class="light section">
+    <div class="wrap faq-layout">
+      <div><div class="eyebrow">Questions fréquentes</div><h2>Bon à savoir</h2></div>
+      <div>
+        <details><summary>Peut-on déjà acheter ses places ?</summary><p>Le parc est en développement. Vous pouvez nous indiquer les dates et les activités qui vous intéressent pour être recontacté. Aucun paiement ne sera demandé et aucune place n’est garantie avant l’ouverture de la billetterie.</p><button class="inline" data-form="visite">Faire une pré-réservation →</button></details>
+        <details><summary>Où se trouvera le parc ?</summary><p>À Mamba Petit, près de Yabassi, région du Littoral au Cameroun. L’itinéraire et les transferts depuis Douala sont à l’étude. Le point d’accès exact sera communiqué avant l’ouverture.</p><a class="inline" href="https://www.openstreetmap.org/search?query=Yabassi%20Cameroun" target="_blank" rel="noopener">Situer Yabassi sur la carte ↗</a></details>
+        <details><summary>Quelles activités pour les enfants et les débutants ?</summary><p>Jeux, mini-voitures, ferme et promenades seront proposés aux familles et groupes scolaires. Les débutants pourront découvrir le pilotage avec un guide sur un circuit séparé. Âge minimum, équipements et conditions d’accès seront précisés pour chaque parcours.</p></details>
+        <details><summary>Comment organiser une sortie de groupe ?</summary><p>Précisez le type de sortie, vos effectifs et vos envies. Anniversaires, visites scolaires, séminaires et privatisations pourront faire l’objet d’un programme adapté.</p><button class="inline" data-form="visite" data-choice="events">Préparer un événement →</button></details>
+        <details><summary>Comment soutenir le projet ?</summary><p>Nous cherchons des partenaires locaux, techniques et financiers dès la phase d’études. Vous pouvez aussi manifester votre intérêt pour une activité afin de nous aider à préparer l’ouverture.</p><button class="inline" data-form="partenaire">Proposer un partenariat →</button></details>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <div class="lineup"><a class="brand" href="#accueil"><img src="assets/mamba.svg" alt="" width="58" height="48"><span>MAMBA<small>FOREST ADVENTURES</small></span></a>
+    <button data-form="interet">Suivre le lancement <i data-icon="bell"></i></button><a class="round" href="#accueil" aria-label="Haut de page"><i data-icon="arrow-up"></i></a>
+  </div>
+  <div class="note"><span>© 2026 Mamba Forest Adventures · Yabassi, Cameroun</span><button data-open="privacy">Données personnelles</button></div>
+</div></footer>
+<dialog id="modal" aria-labelledby="modal-title"><div class="dialog-body"></div><button class="round close" aria-label="Fermer" data-close><i data-icon="x"></i></button></dialog>
+</body>
+</html>

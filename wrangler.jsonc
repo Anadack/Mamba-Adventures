@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mamba-forest-adventures",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-15",
+  "assets": {
+    "directory": "./dist",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "mamba-forest-demandes" }
+  ],
+  "ratelimits": [
+    { "name": "FORM_LIMIT", "namespace_id": "781423", "simple": { "limit": 15, "period": 60 } }
+  ],
+  "triggers": { "crons": ["12 2 * * *"] }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "mamba-forest-adventures",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "demandes": "node server.js --list",
+    "build": "node build.js",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:domain": "npm run build && wrangler deploy --domain mariageanadacketvanessa2026.com",
+    "dev:cloudflare": "npm run build && wrangler dev --local"
+  },
+  "devDependencies": {
+    "wrangler": "4.175.0"
+  }
+}
