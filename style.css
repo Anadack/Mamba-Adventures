@@ -10,11 +10,11 @@
   font-display: swap;
 }
 :root {
-  --pine: #14613d;
-  --pine-hover: #1b7549;
-  --leaf: #57b676;
-  --leaf-light: #8bd6a1;
-  --forest: #071b12;
+  --canopy: #416429;
+  --canopy-hover: #4d7233;
+  --leaf: #82b060;
+  --leaf-light: #b5d380;
+  --forest: #111d0b;
   --soft: #f4f4eb;
   --muted: #a9b1aa;
   --stroke: #ffffff36;
@@ -185,9 +185,9 @@ footer button,
   font-weight: 720;
 }
 .btn {
-  background: var(--pine);
+  background: var(--canopy);
   color: #fff;
-  box-shadow: inset 0 0 0 1px #8bd6a154;
+  box-shadow: inset 0 0 0 1px #b5d38054;
   min-height: 56px;
   padding: 0 26px;
   gap: 18px;
@@ -237,7 +237,7 @@ header {
 }
 header.scrolled,
 header.open {
-  background: #071b12f7;
+  background: #111d0bf7;
   box-shadow: 0 1px #ffffff15;
   backdrop-filter: blur(16px);
 }
@@ -301,7 +301,7 @@ nav .active:after {
   top: 100%;
   left: -24px;
   padding: 12px;
-  background: #111b14;
+  background: #172110;
   border: 1px solid var(--stroke);
   border-radius: 18px;
   width: 242px;
@@ -341,7 +341,7 @@ nav .active:after {
   height: 43px;
   position: relative;
   border-color: #ffffff73;
-  background: #071b1218;
+  background: #111d0b18;
 }
 .fav-list b {
   position: absolute;
@@ -398,7 +398,7 @@ nav .active:after {
   z-index: -1;
 }
 .hero:before {
-  background: linear-gradient(90deg, rgba(2, 17, 9, 0.84), rgba(2, 18, 10, 0.62) 35%, transparent 67%);
+  background: linear-gradient(90deg, rgba(8, 18, 5, 0.84), rgba(9, 18, 4, 0.62) 35%, transparent 67%);
 }
 .hero:after {
   background: linear-gradient(
@@ -425,7 +425,7 @@ nav .active:after {
   stroke-width: 2.4;
 }
 h1 em {
-  text-shadow: 0 2px 14px #0218098c;
+  text-shadow: 0 2px 14px #0e1d078c;
 }
 h1 {
   font-size: clamp(92px, min(9.05vw, 14.4svh), 168px);
@@ -476,8 +476,8 @@ h1 {
   width: 8px;
   border-radius: 50%;
   box-shadow:
-    0 0 0 5px #57b67620,
-    0 0 16px #57b67655;
+    0 0 0 5px #82b06020,
+    0 0 16px #82b06055;
   margin-left: 4px;
 }
 .counter {
@@ -570,7 +570,7 @@ h1 {
 }
 #filters [aria-pressed='true'],
 .switch [aria-pressed='true'] {
-  background: var(--pine);
+  background: var(--canopy);
   color: #fff;
   border-color: var(--leaf);
 }
@@ -606,7 +606,7 @@ h1 {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #06110823, transparent 30%, #03180c2b 45%, #03180c99 74%, #030b05e6);
+  background: linear-gradient(180deg, #06110823, transparent 30%, #111d0b2b 45%, #111d0b99 74%, #030b05e6);
   z-index: -1;
 }
 .cover img,
@@ -690,7 +690,7 @@ h1 {
   color: var(--forest);
 }
 .light .eyebrow {
-  color: var(--pine);
+  color: var(--canopy);
 }
 .project-layout,
 .faq-layout {
@@ -764,7 +764,7 @@ details[open] summary:after {
   gap: var(--gap);
 }
 .package {
-  background: #151f18;
+  background: #1a2513;
   display: flex;
   flex-direction: column;
   text-align: left;
@@ -874,7 +874,7 @@ html:has(dialog[open]) {
   overflow: hidden;
 }
 dialog {
-  background: #121c16;
+  background: #172110;
   color: #fff;
   padding: 0;
   width: min(650px, 93vw);
@@ -1133,7 +1133,7 @@ select {
   font:
     480 16px/1.35 DM,
     sans-serif;
-  background: #1f2c23;
+  background: #24321d;
   border: 1px solid var(--stroke);
   border-radius: 8px;
   padding: 10px;
@@ -1191,16 +1191,16 @@ button:disabled {
     color: var(--forest);
   }
   .heart:hover {
-    background: #103c27;
+    background: #2e471d;
     color: var(--leaf-light);
     border-color: var(--leaf-light);
   }
   .btn:hover {
-    background: var(--pine-hover);
+    background: var(--canopy-hover);
     transform: translateY(-2px);
   }
   .btn.dark:hover {
-    background: var(--pine);
+    background: var(--canopy);
   }
   nav a:hover,
   nav button:hover,
@@ -1218,7 +1218,7 @@ button:disabled {
   }
   .package:hover {
     transform: translateY(-5px);
-    background: #1d2b20;
+    background: #26361c;
   }
   .mosaic button:hover svg,
   .mosaic button:hover:before {
@@ -1274,7 +1274,7 @@ button:disabled {
     left: 0;
     top: 100%;
     padding: 0 5% 22px;
-    background: #071b12;
+    background: #111d0b;
     box-shadow: 0 24px 28px #0005;
     width: 100%;
     font-size: 16px;
@@ -1555,7 +1555,7 @@ button:disabled {
     object-position: 81% center;
   }
   .hero:before {
-    background: linear-gradient(90deg, #06110a70, transparent 100%);
+    background: linear-gradient(90deg, #0e1d0770, transparent 100%);
   }
   .hero:after {
     background: linear-gradient(
@@ -1563,7 +1563,7 @@ button:disabled {
       #040903a3,
       transparent 19%,
       transparent 30%,
-      #03150bab 48%,
+      #0e1d07ab 48%,
       #071109ae 63%,
       var(--forest) 100%
     );
@@ -1819,15 +1819,15 @@ dialog:not(.media) .dialog-body {
   font-weight: 800;
   border: 2px solid white;
   color: white;
-  background: #071b12dd;
+  background: #111d0bdd;
   box-shadow: 0 3px 14px #0006;
 }
 .pin[aria-pressed='true'],
 .pin:hover {
-  background: var(--pine);
+  background: var(--canopy);
   border-color: var(--leaf-light);
   color: white;
-  box-shadow: 0 0 0 6px #57b67660;
+  box-shadow: 0 0 0 6px #82b06060;
 }
 .map-info .text-btn {
   margin-top: 20px;
