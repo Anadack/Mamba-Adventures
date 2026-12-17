@@ -4,6 +4,7 @@ import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
+import { queueSchema, enqueue, ready, notify } from './notifications.js'
 import { schema, insert, purgeSql, validate } from './inquiries.js'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
@@ -13,11 +14,28 @@ const db = new DatabaseSync(join(dataDir, 'demandes.sqlite'))
 db.exec(`
   PRAGMA busy_timeout=3000;
   PRAGMA secure_delete=ON;
-  ${schema}
+  PRAGMA foreign_keys=ON;
+  ${schema};
+  ${queueSchema};
 `)
 const purge = () => db.exec(purgeSql)
 purge()
 const write = db.prepare(insert)
+const queue = db.prepare(enqueue)
+const query = (sql, ref) => db.prepare(sql).get(ref)
+let send
+if (process.env.SMTP_URL && process.env.MAIL_FROM && !process.argv.includes('--list')) {
+  const { default: nodemailer } = await import('nodemailer')
+  const smtp = nodemailer.createTransport(process.env.SMTP_URL, {
+    from: process.env.MAIL_FROM,
+    disableFileAccess: true,
+    disableUrlAccess: true,
+  })
+  send = message => smtp.sendMail(message)
+}
+async function retryPending() {
+  for (const { reference } of db.prepare(ready).all()) await notify(query, send, reference)
+}
 const limits = new Map()
 async function receive(req, res) {
   const reply = (status, obj = {}) => {
@@ -49,9 +67,17 @@ async function receive(req, res) {
   const values = validate(data)
   if (!values) return reply(400)
   const reference = 'MFA-' + randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()
-  write.run(reference, ...values)
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    write.run(reference, ...values)
+    queue.run(reference)
+    db.exec('COMMIT')
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
+  }
   limits.set(ip, [...(limits.get(ip) || []), now])
-  reply(201, { reference })
+  reply(201, { reference, notification: await notify(query, send, reference) })
 }
 
 const mime = {
@@ -99,6 +125,10 @@ if (process.argv.includes('--list')) {
     console.log(JSON.stringify(entry))
   db.close()
 } else {
+  if (send) {
+    void retryPending()
+    setInterval(retryPending, 300000).unref()
+  }
   setInterval(purge, 3600000).unref()
   setInterval(() => {
     for (const [ip, times] of limits) if (times.at(-1) < Date.now() - 60000) limits.delete(ip)

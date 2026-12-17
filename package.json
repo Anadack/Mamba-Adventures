@@ -18,5 +18,8 @@
   },
   "devDependencies": {
     "wrangler": "4.175.0"
+  },
+  "dependencies": {
+    "nodemailer": "10.6.7"
   }
 }

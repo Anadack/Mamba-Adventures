@@ -10,8 +10,11 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "mamba-forest-demandes" }
   ],
+  "send_email": [
+    { "name": "MAIL", "destination_address": "mambaaventures@gmail.com" }
+  ],
   "ratelimits": [
     { "name": "FORM_LIMIT", "namespace_id": "781423", "simple": { "limit": 15, "period": 60 } }
   ],
-  "triggers": { "crons": ["12 2 * * *"] }
+  "triggers": { "crons": ["*/5 * * * *"] }
 }

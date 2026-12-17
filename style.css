@@ -414,6 +414,7 @@ nav .active:after {
   padding: 62px 0 42px;
 }
 .location {
+  width: fit-content;
   gap: 9px;
   letter-spacing: 0.2em;
   color: white;
@@ -423,6 +424,15 @@ nav .active:after {
 .location .icon {
   color: var(--leaf-light);
   stroke-width: 2.4;
+}
+.location .icon:last-child {
+  width: 15px;
+  height: 15px;
+}
+.location:hover, .contacts a:hover {
+  color: var(--leaf-light);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 h1 em {
   text-shadow: 0 2px 14px #0e1d078c;
@@ -850,10 +860,16 @@ details[open] summary:after {
   grid-template-columns: 0.7fr 1fr;
 }
 .inline {
+  vertical-align: middle;
   display: inline-block;
   font-weight: 730;
   font-size: 15px;
   margin-bottom: 18px;
+}
+.inline .icon {
+  display: inline-block;
+  vertical-align: middle;
+  width: 17px;
 }
 footer {
   padding: 46px 0 30px;
@@ -865,6 +881,33 @@ footer .lineup button {
   margin-left: auto;
   font-size: 15px;
   margin-right: 20px;
+}
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: 24px;
+  font-size: 15px;
+}
+.contacts a, .map-link {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.contacts .icon, .map-link {
+  color: var(--leaf-light);
+}
+.contacts .icon, .map-link .icon {
+  width: 17px;
+}
+.map-info .map-link {
+  display: flex;
+  width: fit-content;
+  margin-top: 10px;
+}
+.inside .mail-option {
+  overflow-wrap: anywhere;
+  color: var(--leaf-light);
 }
 footer .note {
   border-top: 1px solid var(--stroke);

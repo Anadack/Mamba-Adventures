@@ -8,6 +8,9 @@ import { tmpdir } from 'node:os'
 import { activities, stays, plans, gallery } from './catalog.js'
 
 const env = { ...process.env, MAMBA_DATA_DIR: mkdtempSync(join(tmpdir(), 'mamba-test-')), PORT: '0' }
+// Les tests ne doivent jamais utiliser un compte de messagerie réel.
+delete env.SMTP_URL
+delete env.MAIL_FROM
 const saved = () =>
   execFileSync(process.execPath, ['server.js', '--list'], { env, encoding: 'utf8' })
     .trim()
@@ -83,6 +86,8 @@ test('refus des demandes incomplètes ou erronées', async () => {
     { consent: '' },
     { count: 0 },
     { email: '@@' },
+    { email: 'test@example.com,bcc@example.com' },
+    { email: 'test@example.com\r\nBcc: other@example.com' },
     { date: '2001-01-01' },
     { date: '2099-02-31' },
     { choice: 'inconnu' },
@@ -104,7 +109,8 @@ test('pré-réservation, favoris, partenaire et droits sur les données persiste
   ]) {
     const r = await post(payload)
     assert.equal(r.status, 201)
-    const { reference } = await r.json()
+    const { reference, notification } = await r.json()
+    assert.equal(notification, 'pending')
     assert.match(reference, /^MFA-[A-F0-9]{12}$/)
     ids.push(reference)
   }

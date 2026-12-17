@@ -1,16 +1,28 @@
 import { schema, insert, purgeSql, validate } from './inquiries.js'
 
-const reply = (status, data = {}) => Response.json(data, {
-  status,
-  headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
-})
+import { queueSchema, enqueue, ready, notify } from './notifications.js'
+import { sendEmail } from './cloudflare-mail.js'
+
+const deliver = (env, reference) =>
+  notify(
+    (sql, ref) => env.DB.prepare(sql).bind(ref).first(),
+    (message) => sendEmail(env.MAIL, message),
+    reference
+  )
+
+const reply = (status, data = {}) =>
+  Response.json(data, {
+    status,
+    headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+  })
 
 async function receive(request, env) {
   const url = new URL(request.url)
   if (url.pathname !== '/api/demandes') return new Response('Introuvable', { status: 404 })
   if (request.method !== 'POST') return reply(405)
   const origin = request.headers.get('Origin')
-  if ((origin && origin !== url.origin) || request.headers.get('Sec-Fetch-Site') === 'cross-site') return reply(403)
+  if ((origin && origin !== url.origin) || request.headers.get('Sec-Fetch-Site') === 'cross-site')
+    return reply(403)
   if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') return reply(415)
   if (!request.body) return reply(400)
   const key = request.headers.get('CF-Connecting-IP') || 'local'
@@ -32,9 +44,11 @@ async function receive(request, env) {
   const reference = 'MFA-' + crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()
   await env.DB.batch([
     env.DB.prepare(schema),
+    env.DB.prepare(queueSchema),
     env.DB.prepare(insert).bind(reference, ...values),
+    env.DB.prepare(enqueue).bind(reference),
   ])
-  return reply(201, { reference })
+  return reply(201, { reference, notification: await deliver(env, reference) })
 }
 
 export default {
@@ -46,6 +60,12 @@ export default {
     }
   },
   async scheduled(_event, env) {
-    await env.DB.batch([env.DB.prepare(schema), env.DB.prepare(purgeSql)])
+    const [, , , pending] = await env.DB.batch([
+      env.DB.prepare(schema),
+      env.DB.prepare(queueSchema),
+      env.DB.prepare(purgeSql),
+      env.DB.prepare(ready),
+    ])
+    for (const row of pending.results) await deliver(env, row.reference)
   },
 }

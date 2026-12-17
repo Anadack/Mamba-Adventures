@@ -414,6 +414,7 @@ function explore() {
         <p>Choisissez un numéro sur le plan pour découvrir les activités prévues.</p>
         <h3 id="zone-name" aria-live="polite"></h3>
         <div id="zone-items"></div>
+        <a class="text-btn map-link" href="${$('.location').href}" target="_blank" rel="noopener noreferrer">${icon('map-pin')} Voir sur Google Maps</a>
         <button class="text-btn" data-open="plans">Plans techniques ${icon('arrow-up-right')}</button>
       </div>
     </div>
@@ -453,13 +454,15 @@ function openView(view) {
       `<div class="inside">
     ${title('Mamba Forest Adventures', 'Données personnelles')}
     <p>Vos favoris restent dans votre navigateur. Retirez-les avec le bouton en forme de cœur. Aucune inscription n’est nécessaire pour explorer le site.</p>
-    <p>Quand vous envoyez une demande, le serveur conserve votre nom, votre e-mail et le contenu du formulaire pour que l’équipe du projet puisse y répondre. Les demandes sont conservées au maximum douze mois. Aucune donnée bancaire n’est demandée.</p>
+    <p>Vos demandes sont destinées à mambaaventures@gmail.com. Le site en ligne conserve votre nom, votre e-mail et le contenu du formulaire et les transmet par e-mail à l’équipe du projet pour qu’elle puisse vous répondre. Les demandes sont conservées au maximum douze mois. Aucune donnée bancaire n’est demandée.</p>
     <p>Pour retirer votre accord, demander une copie, une correction ou la suppression de vos informations, utilisez l’adresse e-mail de votre demande et indiquez sa référence dans le message.</p>
     <button class="btn" data-form="donnees">Contacter l’équipe ${icon('mail')}</button></div>`
     )
   showList(view)
 }
 
+const offline = document.documentElement.hasAttribute('data-offline') || location.protocol === 'file:'
+const contact = $('.contacts a[href^="mailto:"]').href
 const formNames = {
   visite: 'Pré-réserver',
   interet: 'Suivre le lancement',
@@ -522,8 +525,10 @@ function form(type, choice = '') {
       </div>
       <label>Message ${partner || privacy ? '' : '(facultatif)'}<textarea name="message" rows="3" maxlength="1500" ${partner || privacy ? 'required' : ''} placeholder="${partner ? 'Votre organisation et votre proposition' : privacy ? 'Votre demande et sa référence' : 'Vos questions ou vos envies…'}"></textarea></label>
       <label class="consent"><input type="checkbox" required name="consent">J’accepte que l’équipe conserve ces informations pendant 12 mois maximum pour traiter ma demande et me recontacter.</label>
+      <p class="fine">${offline ? 'Un e-mail sera préparé. Confirmez son envoi dans votre messagerie.' : 'Votre demande sera adressée à l’équipe de Mamba.'} <a class="mail-option" href="${contact}">mambaaventures@gmail.com</a></p>
       <p role="alert" hidden></p>
-      <button class="btn" type="submit">Envoyer ma demande ${icon('send')}</button>
+      <a class="text-btn mail-option" id="alternative" hidden>Envoyer par ma messagerie ${icon('mail')}</a>
+      <button class="btn" type="submit">${offline ? 'Préparer mon e-mail' : 'Envoyer ma demande'} ${icon('send')}</button>
     </form></div>`
   )
   const f = $('form', modal)
@@ -564,6 +569,36 @@ function form(type, choice = '') {
   f.onsubmit = submit
 }
 
+function summary(data) {
+  const choice =
+    find(data.choice)?.name ||
+    $('#selection')?.textContent ||
+    (data.choice === 'parc' ? 'Mamba Forest Adventures' : data.choice)
+  return [
+    formNames[data.type],
+    data.name,
+    data.email,
+    choice,
+    data.date && 'Date souhaitée · ' + data.date,
+    data.count && $('#units').textContent + ' · ' + data.count,
+    $('#estimate')?.textContent,
+    data.message,
+    data.type === 'visite' && 'Demande sans engagement. Aucune place confirmée.',
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+function emailLink(data, recap) {
+  return (
+    contact +
+    '?subject=' +
+    encodeURIComponent('Mamba · ' + formNames[data.type]) +
+    '&body=' +
+    encodeURIComponent(recap.replaceAll('\n', '\r\n'))
+  )
+}
+
 async function submit(e) {
   e.preventDefault()
   const f = e.currentTarget,
@@ -572,6 +607,22 @@ async function submit(e) {
   if (submitBtn.disabled) return
   const data = Object.fromEntries(new FormData(f))
   if (data.choice === 'favoris') data.favorites = [...favorites]
+  const details = summary(data)
+  if (offline) {
+    show(
+      'draft',
+      `<div class="inside">
+      ${title('Version hors ligne', 'Votre e-mail est prêt')}
+      <p>Ouvrez votre messagerie et confirmez l’envoi à <strong>mambaaventures@gmail.com</strong>. Aucune demande n’a encore été transmise.</p>
+      <div class="actions">
+        <a class="btn" href="${emailLink(data, details)}">Ouvrir ma messagerie ${icon('mail')}</a>
+        <a class="text-btn" download="Mamba-brouillon.txt" href="data:text/plain;charset=utf-8,${encodeURIComponent(details)}">Télécharger le brouillon ${icon('download')}</a>
+      </div>
+    </div>`
+    )
+    return
+  }
+  $('#alternative', f).hidden = true
   submitBtn.disabled = true
   submitBtn.textContent = 'Envoi en cours…'
   error.hidden = true
@@ -583,28 +634,22 @@ async function submit(e) {
       signal: AbortSignal.timeout(15000),
     })
     if (!response.ok) throw new Error(String(response.status))
-    const { reference } = await response.json()
+    const { reference, notification } = await response.json()
     if (!reference) throw new Error()
     if (!f.isConnected) return
-    const recap = [
-      formNames[data.type],
-      find(data.choice)?.name ||
-        $('#selection')?.textContent ||
-        (data.choice === 'parc' ? 'Mamba Forest Adventures' : data.choice),
-      data.date,
-      data.count ? $('#units').textContent + ' · ' + data.count : '',
-      $('#estimate')?.textContent,
-      data.message,
-      'Référence ' + reference,
-      'Demande sans engagement. Aucune place confirmée.',
-    ]
-      .filter(Boolean)
-      .join('\n')
+    const recap = details + '\nRéférence ' + reference
+    const pending = notification !== 'accepted'
     show(
       'sent',
       `<div class="inside">
       ${title('Référence ' + reference, 'Demande enregistrée')}
       <p>${data.type === 'visite' ? 'Votre souhait de visite est enregistré. Il ne s’agit pas d’un billet. Aucun paiement n’a été effectué.' : 'Merci. L’équipe pourra vous répondre à l’adresse indiquée.'}</p>
+      ${
+        pending
+          ? `<p>L’envoi automatique à l’équipe est en attente. Vous pouvez aussi envoyer votre récapitulatif directement.</p>
+      <a class="text-btn mail-option" href="${emailLink(data, recap)}">Écrire à Mamba ${icon('mail')}</a>`
+          : ''
+      }
       <div class="actions"><button class="btn" data-close>Terminer ${icon('check')}</button>
       <a class="text-btn" download="Mamba-${reference}.txt" href="data:text/plain;charset=utf-8,${encodeURIComponent(recap)}">Mon récapitulatif ${icon('download')}</a></div>
     </div>`
@@ -616,6 +661,15 @@ async function submit(e) {
         : err.message === '429'
           ? 'Trop de demandes rapprochées. Réessayez un peu plus tard.'
           : 'Enregistrement non confirmé. Vérifiez la connexion au serveur puis réessayez.'
+    if (!f.isConnected) return
+    if (!['400', '429'].includes(err.message)) {
+      const fallback = $('#alternative', f)
+      fallback.href = emailLink(data, details)
+      fallback.hidden = false
+      f.oninput = () => {
+        fallback.hidden = true
+      }
+    }
     error.hidden = false
     submitBtn.disabled = false
     submitBtn.textContent = 'Réessayer'

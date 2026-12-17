@@ -17,7 +17,7 @@ export function validate(d) {
   if (
     !validText(d.name, 100, 2) ||
     !validText(d.email, 254) ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) ||
+    !/^[A-Za-z0-9_+.%'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(d.email) ||
     /[\r\n]/.test(d.name)
   )
     return
